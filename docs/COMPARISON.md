@@ -2,7 +2,7 @@
 
 External references reviewed November 26, 2026; LoadStride feature status updated
 December 5, 2026. This is a capability guide, not a performance ranking.
-LoadStride 0.1.0 is an early release candidate, not yet published to npm, for teams wanting editable Node.js workloads, local HTTP
+LoadStride 0.1.0 is an early release for teams wanting editable Node.js workloads, local HTTP
 load generation, optional Playwright flows, and offline reports in one repository.
 Node's async I/O is an implementation choice, not evidence of higher throughput.
 
@@ -15,7 +15,7 @@ Node's async I/O is an implementation choice, not evidence of higher throughput.
 | Reporting | Console, offline HTML/JSON, scoped thresholds, endpoint/transaction summaries, shared read-only report server and Jenkins example | Other tools offer broader dashboards, plugins, and external integrations |
 | Distributed execution | One Node process; no worker coordinator | JMeter supports remote engines; k6 Operator coordinates Kubernetes test jobs |
 | Protocol breadth | HTTP/HTTPS and browser flows | JMeter also supports JDBC, JMS, FTP and other protocols; commercial suites offer additional protocol families |
-| Maturity | Unpublished preview; local regression/benchmark evidence | Established alternatives have much broader operational experience and ecosystems |
+| Maturity | Early 0.x release; hosted Linux/macOS/Chromium CI and local benchmark evidence | Established alternatives have much broader operational experience and ecosystems |
 
 Primary references: [JMeter capabilities](https://jmeter.apache.org/),
 [JMeter distributed testing](https://jmeter.apache.org/usermanual/jmeter_distributed_testing_step_by_step.html),

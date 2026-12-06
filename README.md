@@ -7,7 +7,7 @@ MIT licensed; HTTP mode has no third-party runtime dependencies.
 
 LoadStride is an early release under active development. It does not implement the k6 API or claim equivalent
 throughput or feature coverage. Start with the [first-run guide](docs/FIRST-RUN.md),
-including how to try the actual npm tarball before publication.
+for npm installation, source checkout and your first report.
 
 Guides: [starter kit](starter-kit/README.md) · [report output](docs/REPORTING.md) ·
 [endpoint and transaction metrics](docs/METRIC-BREAKDOWNS.md) ·
@@ -17,10 +17,21 @@ Guides: [starter kit](starter-kit/README.md) · [report output](docs/REPORTING.m
 
 Report security vulnerabilities privately using [our security policy](SECURITY.md).
 
-LoadStride's first public package version is `0.1.0` (prepared; not yet published to npm).
-The npm package and executable are
-both named `loadstride`; no legacy command alias is provided. Package registration
-and publication are still pending.
+LoadStride's first public package version is `0.1.0`. The npm package and
+executable are both named `loadstride`; no legacy command alias is provided.
+
+## Install from npm
+
+Requires Node.js 20 or newer. From your application's directory:
+
+```sh
+npm install --save-dev --omit=optional loadstride@0.1.0
+npx --no-install loadstride --version
+```
+
+This installs the HTTP core. Follow the [first-run guide](docs/FIRST-RUN.md) to
+create a script and generate reports. Browser recording/execution requires the
+optional Playwright/Acorn dependencies and Chromium described below.
 
 Configuration variables use the `LOADSTRIDE_` prefix, including in your local
 `.env` and recorded input values. Update external scripts and user-data JSON keys

@@ -1,23 +1,22 @@
 # Release readiness
 
-First public package version: **0.1.0**, prepared and not yet published to npm.
-Suitable for an early release under active development once the remaining blockers
-are resolved. It is not yet a validated replacement for established platforms.
+First public package version: **0.1.0**, an early release under active development.
+Use this checklist for publishing and verifying a release. LoadStride is not yet a
+validated replacement for established platforms.
 
 The README covers installation from this checkout, workload configuration,
 authentication/HAR import, browser recording/replay, metrics, and known limits.
 The starter kit, report-output guide, comparison, and contributing instructions
 provide entry points. The [first-run guide](FIRST-RUN.md) covers source and tarball
 installation. The [preview plan](PREVIEW-PLAN.md) defines the audience, trial tasks
-and feedback to collect. Published-registry installation still needs validation
-after an actual release; the current guide intentionally uses a local archive.
+and feedback to collect. After publishing, verify the exact version from the public
+registry in a fresh project before announcing it.
 
-## Current blockers
+## Release checks
 
-- The chosen package and executable name is `loadstride`. The public registry
-  returned no package entry during the naming review on November 26, 2026.
-  It has not been reserved; recheck registry availability and publishing eligibility
-  before release. Publication and domain registration remain pending.
+- The package and executable name is `loadstride`. Verify npm login with
+  `npm whoami --registry=https://registry.npmjs.org`, check package ownership/name
+  eligibility and ensure the selected version has not already been published.
 - The user selected https://github.com/amiya-pattnaik/loadstride. Package repository,
   homepage and issue links now use it. Source is published on the public repository's
   default `main` branch. The owner authorized the initial upload and CI fixes.
@@ -65,4 +64,7 @@ Publish only after the package identity, repository, version and validation
 are settled. The chosen first public version is `0.1.0`, without a prerelease
 suffix, intended for npm's default `latest` tag. It remains an early 0.x release;
 the public API can evolve and breaking changes must be documented.
-Publication requires a separate explicit decision; this review does not publish.
+Publication requires explicit authorization. After publishing, verify registry
+metadata/integrity, install the exact version in an empty project, run HTTP and
+report-server checks, and confirm the npm dist-tag. Never replace an existing
+published version's contents; fixes require a new version.

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 0.1.0 — First public release (prepared; unpublished)
+## 0.1.0 — First public release
 
 - Use `0.1.0` for the first npm release; earlier version numbers were internal development milestones.
 - Fix test-file discovery on newer Node versions and protect LoadStride's env-file flag from Node's own parser in npm shortcuts and the installed executable.

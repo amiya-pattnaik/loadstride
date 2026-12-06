@@ -1,9 +1,29 @@
 # Your first LoadStride run
 
-LoadStride `0.1.0` is prepared for its first npm release but is not yet published.
-These instructions use a source checkout
-or a locally built package; registry installation is not available yet.
+LoadStride `0.1.0` supports installation from npm, a source checkout or a local archive.
 HTTP testing requires Node.js 20 or newer and no third-party runtime dependencies.
+
+## From npm
+
+From your application's directory:
+
+```sh
+npm install --save-dev --omit=optional loadstride@0.1.0
+npx --no-install loadstride --version
+```
+
+For a local demonstration, start the installed sample target in that directory:
+
+```sh
+node node_modules/loadstride/starter-kit/server.js
+```
+
+It listens on `http://127.0.0.1:3000`. In a second terminal, in the same application
+directory, [write and run your first script](#write-and-run-your-first-script).
+If port 3000 is occupied, use your own local API and pass its URL with `--url`.
+The npm shortcuts in the source-checkout instructions belong to the LoadStride
+repository, not to your application's package.json. Installed users run the
+`npx --no-install loadstride` commands shown here.
 
 ## From the source checkout
 
@@ -36,7 +56,7 @@ HTTP mode needs no `npm install` in this checkout. Optional browser setup is
 separate and requires Playwright, Acorn and Chromium; see the
 [browser instructions](../README.md#browser-recording-and-execution-optional).
 
-## Try the actual package before publication
+## From a locally built package
 
 Maintainers can run an automated clean-install check:
 
@@ -62,7 +82,10 @@ The resulting filename includes the current version, for example
 npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.1.0.tgz
 ```
 
-Create `checkout.mjs` in that application directory:
+## Write and run your first script
+
+After npm or local-archive installation, create `checkout.mjs` in your application
+directory:
 
 ```js
 export const options = {
