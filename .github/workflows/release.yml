@@ -1,0 +1,41 @@
+name: GitHub release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'amiya-pattnaik/loadstride'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Wait for successful CI on the tagged commit
+        run: python3 .github/scripts/release.py ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Verify version, notes and published npm package
+        run: python3 .github/scripts/release.py package
+      - name: Create GitHub release with the verified npm archive
+        run: >-
+          gh release create "$RELEASE_TAG" "$RELEASE_ASSET"
+          --repo "$GITHUB_REPOSITORY" --verify-tag --latest
+          --title "LoadStride $RELEASE_VERSION" --notes-file "$RELEASE_NOTES"
+        env:
+          GH_TOKEN: ${{ github.token }}
