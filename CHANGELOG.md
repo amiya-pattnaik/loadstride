@@ -2,14 +2,15 @@
 
 ## Unreleased
 
+## 0.1.0 — First public release (prepared; unpublished)
+
+- Use `0.1.0` for the first npm release; earlier version numbers were internal development milestones.
 - Fix test-file discovery on newer Node versions and protect LoadStride's env-file flag from Node's own parser in npm shortcuts and the installed executable.
 - Pin Node 24-based GitHub Actions versions and verify installed configuration-error exit codes in the package check.
-## 0.9.0-preview.1 (prepared; unpublished)
-
 - Add a security policy with GitHub private vulnerability reporting and include it in the package.
 - Prepare the first public preview with repository metadata, a focused first-run guide and bug/preview feedback templates.
 - Read CLI version from package metadata and add a clean offline tarball installation check for HTTP, failing thresholds and hosted report assets.
-- Expand CI definitions to Node 20/22/24 on Linux/macOS with read-only permissions and job timeouts; retain the separate Chromium job. Hosted CI results remain pending.
+- Expand CI definitions to Node 20/22/24 on Linux/macOS with read-only permissions and job timeouts; retain the separate Chromium job. Hosted Node 20/22/24 Linux/macOS and Chromium jobs passed before release preparation.
 - Group saved reports by UTC date with expandable sections, saved-date/search filters and 50-run pagination; document custom script/output roots and shared storage.
 - Add `report serve` and `report:serve` for a read-only run index, latest-report redirect and HTML/JSON/CSS access, with explicit network binding and bounded discovery.
 - Add optional external report CSS and a Jenkins pipeline example that publishes reports and archives results after failures without swallowing test exit codes.
@@ -44,7 +45,9 @@
 - Use the shared loadstride ASCII branding and styled console metric reports for benchmark commands.
 - Distinguish accuracy, accounting, and capacity-limit assessments in per-run and suite summaries.
 
-## 0.8.0 — 2026-10-11
+## Internal development history (not public releases)
+
+### Internal milestone 0.8.0 — 2026-10-11
 
 - Add source-checkout accuracy and capacity benchmark commands with separate target/generator processes.
 - Verify counts, bytes, expected failures, full-body timing, and HDR-compatible percentile references.
@@ -58,7 +61,7 @@
 - Add `load-tests/api.js` as the editable application starter and route `npm run test:load` to it.
 - Document the separation between engine source, regression tests, examples, and application workloads.
 
-## 0.7.0 — 2026-10-11
+### Internal milestone 0.7.0 — 2026-10-11
 
 - Run concurrent named scenarios with separate executors, delayed starts, metrics, and thresholds.
 - Execute setup/teardown once and expose scenario names in iteration context.
@@ -68,7 +71,7 @@
 - Add `npm run test:scenarios`, a dedicated env template, and business-workflow example.
 - Validate all scenarios before traffic and cover cancellation, isolation, merging, and HTTP 200 business failures.
 
-## 0.6.0 — 2026-10-11
+### Internal milestone 0.6.0 — 2026-10-11
 
 - Add aligned, colored console metric summaries and a completed/interrupted bar.
 - Retain bounded named-check outcomes in console and JSON reports.
@@ -76,7 +79,7 @@
 - Support iteration-duration thresholds and missing-observation handling.
 - Show only measured metrics; transport-phase timings remain unimplemented.
 
-## 0.5.0 — 2026-10-11
+### Internal milestone 0.5.0 — 2026-10-11
 
 - Add single-line live terminal progress with recent throughput, active users, targets, stages, failures, and drops.
 - Show drain status after scheduling completes while in-flight work finishes.
@@ -85,7 +88,7 @@
 - Add synchronous engine progress callbacks with validated update intervals and cleanup.
 - Cover progress snapshots, cancellation, observer errors, terminal output, and CLI modes.
 
-## 0.4.0 — 2026-10-11
+### Internal milestone 0.4.0 — 2026-10-11
 
 - Add ramping user and arrival-rate executors with linear ramp, hold, and zero-load stages.
 - Integrate staged arrival demand with capacity and scheduler drop accounting.
@@ -94,7 +97,7 @@
 - Include the configured stage chart and table in HTML reports.
 - Cover interpolation, stage boundaries, zero-rate pauses, retirement, and cancellation.
 
-## 0.3.0 — 2026-10-11
+### Internal milestone 0.3.0 — 2026-10-11
 
 - Load `.env` configuration with shell and CLI overrides before test-script import.
 - Add a shareable `.env.example` with URL, arrival, concurrency, and iteration settings.
@@ -103,7 +106,7 @@
 - Add `npm run test:load`; both load-test shortcuts now write JSON and HTML.
 - Add configuration precedence and report escaping tests.
 
-## 0.2.0 — 2026-10-11
+### Internal milestone 0.2.0 — 2026-10-11
 
 - Add constant-arrival-rate scheduling with `rate` and `maxVUs` options.
 - Add CLI `--rate` and `--max-vus` flags and an arrival-rate example.
@@ -113,7 +116,7 @@
 - Add deterministic scheduler tests and HTTP/CLI integration coverage.
 - Preserve fixed-user duration and iteration execution.
 
-## 0.1.0 — 2026-10-07
+### Internal milestone 0.1.0 — 2026-10-07
 
 - Initial Node.js HTTP engine, JavaScript test scripts, and CLI.
 - Concurrent virtual users, checks, timeouts, and cancellation.

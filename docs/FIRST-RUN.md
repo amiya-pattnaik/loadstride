@@ -1,6 +1,7 @@
 # Your first LoadStride run
 
-LoadStride is an unpublished preview. These instructions use a source checkout
+LoadStride `0.1.0` is prepared for its first npm release but is not yet published.
+These instructions use a source checkout
 or a locally built package; registry installation is not available yet.
 HTTP testing requires Node.js 20 or newer and no third-party runtime dependencies.
 
@@ -55,10 +56,10 @@ npm pack
 ```
 
 The resulting filename includes the current version, for example
-`loadstride-0.9.0-preview.1.tgz`. In your own application directory:
+`loadstride-0.1.0.tgz`. In your own application directory:
 
 ```sh
-npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.9.0-preview.1.tgz
+npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.1.0.tgz
 ```
 
 Create `checkout.mjs` in that application directory:

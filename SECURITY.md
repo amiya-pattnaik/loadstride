@@ -19,13 +19,13 @@ Include:
 - Any suggested mitigation or fix, if available.
 
 Maintainers will review reports privately and coordinate fixes and disclosure
-through GitHub. There is no guaranteed response or resolution time during the
-preview. Avoid sharing real credentials or third-party customer data.
+through GitHub. There is no guaranteed response or resolution time during early
+development. Avoid sharing real credentials or third-party customer data.
 
-## Preview support
+## Early-release support
 
-LoadStride is an early preview. Security fixes focus on the latest preview;
-older previews do not have a separate long-term support commitment. Check the
+LoadStride is under active development. Security fixes focus on the latest release;
+older releases do not have a separate long-term support commitment. Check the
 changelog and use the latest available release when reporting a problem.
 
 ## Deployment boundaries

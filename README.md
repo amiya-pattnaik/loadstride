@@ -5,7 +5,7 @@ Write native async JavaScript, test HTTP workflows or optional Playwright browse
 flows, enforce performance thresholds, and share self-hosted HTML/JSON reports.
 MIT licensed; HTTP mode has no third-party runtime dependencies.
 
-LoadStride is an early preview. It does not implement the k6 API or claim equivalent
+LoadStride is an early release under active development. It does not implement the k6 API or claim equivalent
 throughput or feature coverage. Start with the [first-run guide](docs/FIRST-RUN.md),
 including how to try the actual npm tarball before publication.
 
@@ -17,7 +17,8 @@ Guides: [starter kit](starter-kit/README.md) · [report output](docs/REPORTING.m
 
 Report security vulnerabilities privately using [our security policy](SECURITY.md).
 
-LoadStride is an unpublished early preview (`0.9.0-preview.1`). The npm package and executable are
+LoadStride's first public package version is `0.1.0` (prepared; not yet published to npm).
+The npm package and executable are
 both named `loadstride`; no legacy command alias is provided. Package registration
 and publication are still pending.
 

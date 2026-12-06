@@ -1,6 +1,6 @@
 {
   "name": "loadstride",
-  "version": "0.9.0-preview.1",
+  "version": "0.1.0",
   "description": "API and browser performance testing for JavaScript teams, with reports you own.",
   "type": "module",
   "license": "MIT",

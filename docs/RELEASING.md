@@ -1,7 +1,7 @@
 # Release readiness
 
-Current candidate: **0.9.0-preview.1**, prepared locally and unpublished.
-Suitable for an explicitly labeled technical preview once the remaining blockers
+First public package version: **0.1.0**, prepared and not yet published to npm.
+Suitable for an early release under active development once the remaining blockers
 are resolved. It is not yet a validated replacement for established platforms.
 
 The README covers installation from this checkout, workload configuration,
@@ -33,7 +33,7 @@ after an actual release; the current guide intentionally uses a local archive.
   https://github.com/amiya-pattnaik/loadstride/actions/runs/47595480968.
   Recheck CI for the exact commit selected for a release.
 
-## Validation before a preview
+## Validation before release
 
 ```sh
 npm test
@@ -61,6 +61,8 @@ license, changelog, and
 configuration templates. `load-tests/`, engine tests, benchmark evidence, local
 `.env` files, recordings, and reports remain source-workspace artifacts.
 
-Publish only after the package identity, repository, preview version and validation
-are settled, using a preview dist-tag rather than presenting it as a stable release.
+Publish only after the package identity, repository, version and validation
+are settled. The chosen first public version is `0.1.0`, without a prerelease
+suffix, intended for npm's default `latest` tag. It remains an early 0.x release;
+the public API can evolve and breaking changes must be documented.
 Publication requires a separate explicit decision; this review does not publish.

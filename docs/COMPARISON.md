@@ -2,7 +2,7 @@
 
 External references reviewed November 26, 2026; LoadStride feature status updated
 December 5, 2026. This is a capability guide, not a performance ranking.
-LoadStride is an unpublished 0.9.0-preview.1 candidate for teams wanting editable Node.js workloads, local HTTP
+LoadStride 0.1.0 is an early release candidate, not yet published to npm, for teams wanting editable Node.js workloads, local HTTP
 load generation, optional Playwright flows, and offline reports in one repository.
 Node's async I/O is an implementation choice, not evidence of higher throughput.
 

@@ -1,11 +1,11 @@
-# LoadStride technical preview
+# LoadStride first public release plan
 
 **Positioning:** API and browser performance testing for JavaScript teams, with
 reports you own.
 
 The initial audience is developers and QA engineers who already use JavaScript,
 want readable performance tests in their repository, and prefer local/company
-report hosting. The preview is a way to validate that workflow with external users.
+report hosting. The first release, `0.1.0`, is a way to validate that workflow with external users.
 It is not a claim of feature or capacity parity with established tools.
 
 ## Scope for the first release
@@ -26,8 +26,8 @@ without evidence.
 
 1. Finish the [release checklist](RELEASING.md), including a working repository,
    private security contact, inspected CI results and registry identity checks.
-2. Verify the published artifact matches the locally tested tarball and use a
-   preview dist-tag when publication is explicitly authorized.
+2. Verify the release artifact matches the locally tested tarball. Publish `0.1.0`
+   with npm's default `latest` tag when publication is explicitly authorized.
 3. Once published, test registry installation from a fresh directory and replace
    the unpublished status/installation instructions with the exact observed version.
 
