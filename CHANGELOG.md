@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix test-file discovery on newer Node versions and protect LoadStride's env-file flag from Node's own parser in npm shortcuts and the installed executable.
+- Pin Node 24-based GitHub Actions versions and verify installed configuration-error exit codes in the package check.
 ## 0.9.0-preview.1 (prepared; unpublished)
 
 - Add a security policy with GitHub private vulnerability reporting and include it in the package.

@@ -507,6 +507,16 @@ single-line values, comments, optional `export`, and single or double quotes;
 shell commands and variable interpolation are not executed. `.env` is git-ignored;
 `.env.example` is included as the shareable template.
 
+When invoking the source directly with an explicit env file, put `--` before the
+script path so Node's own `--env-file` parser leaves the option to LoadStride:
+
+```sh
+node -- bin/loadstride.js run starter-kit/basic.js --env-file staging.env
+```
+
+The npm shortcuts and installed executable include this argument boundary
+automatically.
+
 URLs remain part of script logic: custom scripts must use `process.env.TARGET_URL`
 if they should honor `.env` or `--url`. Thresholds, request bodies, authentication,
 and multi-request workflows remain in the JavaScript test file.

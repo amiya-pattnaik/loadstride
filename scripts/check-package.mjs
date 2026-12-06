@@ -30,9 +30,9 @@ async function command(executable, args, cwd, expected = 0) {
   } finally { clearTimeout(timer); children.delete(child); }
 }
 
-const npm = (args, cwd) => process.env.npm_execpath
-  ? command(process.execPath, [process.env.npm_execpath, ...args], cwd)
-  : command('npm', args, cwd);
+const npm = (args, cwd, expected = 0) => process.env.npm_execpath
+  ? command(process.execPath, [process.env.npm_execpath, ...args], cwd, expected)
+  : command('npm', args, cwd, expected);
 let target, gallery;
 try {
   const [packed] = JSON.parse(await npm(['pack', '--json', '--ignore-scripts', '--pack-destination', scratch], repository));
@@ -53,6 +53,9 @@ try {
   // Exercise npm's installed executable link, as well as the entry point itself.
   assert.equal((await npm(['exec', '--offline', '--', 'loadstride', '--version'], consumer)).trim(), manifest.version);
   assert.match(await command(process.execPath, [cli, '--help'], consumer), /report serve/);
+  // Node also has an --env-file option. The installed executable must leave
+  // LoadStride's flag handling and configuration-error exit code to the tool.
+  await npm(['exec', '--offline', '--', 'loadstride', 'run', 'missing.mjs', '--env-file', 'missing.env'], consumer, 2);
   for (const peer of ['playwright', 'acorn']) {
     assert.ok(!(await readdir(join(consumer, 'node_modules'))).includes(peer), `${peer} should be optional`);
   }

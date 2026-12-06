@@ -16,7 +16,7 @@ function cleanEnv() {
   return Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('LOADSTRIDE_') && key !== 'TARGET_URL'));
 }
 async function cli(args, cwd, env = cleanEnv()) {
-  const child = spawn(process.execPath, [cliPath, ...args], { cwd, env });
+  const child = spawn(process.execPath, ['--', cliPath, ...args], { cwd, env });
   let stdout = '', stderr = '';
   child.stdout.on('data', chunk => stdout += chunk);
   child.stderr.on('data', chunk => stderr += chunk);
@@ -140,7 +140,8 @@ test('CLI custom env file, shell priority, no-env and URL override work', async 
   await writeFile(join(dir, 'test.mjs'), 'export const options = { iterations: 1 }; export default () => {};');
   assert.equal((await cli(['run', 'test.mjs', '--no-env', '--json', 'no-env.json'], dir)).code, 0);
   assert.equal(JSON.parse(await readFile(join(dir, 'no-env.json'), 'utf8')).metrics.iterations.count, 1);
-  assert.equal((await cli(['run', 'test.mjs', '--env-file', 'missing'], dir)).code, 2);
-  assert.equal((await cli(['run', 'test.mjs', '--url', 'file:///tmp/target'], dir)).code, 2);
-  assert.equal((await cli(['run', 'test.mjs', '--no-env', '--env-file', 'custom.env'], dir)).code, 2);
+  for (const flags of [['--env-file', 'missing'], ['--url', 'file:///tmp/target'], ['--no-env', '--env-file', 'custom.env']]) {
+    const invalid = await cli(['run', 'test.mjs', ...flags], dir);
+    assert.equal(invalid.code, 2, invalid.stderr);
+  }
 });
