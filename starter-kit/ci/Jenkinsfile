@@ -1,0 +1,58 @@
+// Source-checkout example. Requires a Unix agent with Node.js >=20 and HTML Publisher.
+// Select an authorized target reachable FROM THE AGENT; localhost refers to the agent.
+pipeline {
+    agent any
+    options {
+        skipDefaultCheckout(true)
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '30'))
+    }
+    parameters {
+        string(name: 'TARGET_URL', defaultValue: 'http://127.0.0.1:3000', description: 'HTTP target (demo server must already be running)')
+        string(name: 'VUS', defaultValue: '10', description: 'Concurrent virtual users')
+        string(name: 'DURATION', defaultValue: '30s', description: 'Load duration')
+    }
+    stages {
+        stage('Checkout') {
+            steps {
+                // Clear this job's generated output before checkout so a failed checkout
+                // cannot publish a report left by an earlier build.
+                dir('reports/jenkins') { deleteDir() }
+                checkout scm
+            }
+        }
+        stage('Load test') {
+            steps {
+                sh 'node --version'
+                withEnv(["TARGET_URL=${params.TARGET_URL}", "LOADSTRIDE_CI_VUS=${params.VUS}", "LOADSTRIDE_CI_DURATION=${params.DURATION}"]) {
+                    // Exit 1/2/130 remains a build failure/abort; do not append "|| true".
+                    // Explicit paths are stable within this build's workspace.
+                    sh '''
+                        node bin/loadstride.js run load-tests/api.js --no-env --engine http --executor constant-vus \
+                          --url "$TARGET_URL" --vus "$LOADSTRIDE_CI_VUS" --duration "$LOADSTRIDE_CI_DURATION" \
+                          --json reports/jenkins/report.json --html reports/jenkins/report.html --html-external-css
+                    '''
+                }
+            }
+        }
+    }
+    post {
+        always {
+            script {
+                try {
+                    if (fileExists('reports/jenkins/report.html')) {
+                        publishHTML(target: [
+                            reportDir: 'reports/jenkins', reportFiles: 'report.html',
+                            reportName: 'LoadStride report', keepAll: true,
+                            alwaysLinkToLastBuild: true, allowMissing: false,
+                            includes: 'report.html,report.html.css'
+                        ])
+                    }
+                } finally {
+                    archiveArtifacts artifacts: 'reports/jenkins/report.json,reports/jenkins/report.html,reports/jenkins/report.html.css',
+                        allowEmptyArchive: true, onlyIfSuccessful: false, fingerprint: true
+                }
+            }
+        }
+    }
+}

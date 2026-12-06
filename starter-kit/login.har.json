@@ -1,0 +1,17 @@
+{
+  "log": {
+    "version": "1.2",
+    "creator": { "name": "loadstride synthetic demo", "version": "1" },
+    "entries": [
+      {
+        "request": { "method": "POST", "url": "http://127.0.0.1:3001/api/login", "headers": [], "postData": { "mimeType": "application/json", "text": "{\"username\":\"demo-user\",\"password\":\"demo-password\"}" } },
+        "response": { "status": 200 }
+      },
+      { "request": { "method": "GET", "url": "http://127.0.0.1:3001/api/me", "headers": [] }, "response": { "status": 200 } },
+      {
+        "request": { "method": "POST", "url": "http://127.0.0.1:3001/api/cart", "headers": [], "postData": { "mimeType": "application/json", "text": "{\"productId\":\"demo-product\",\"quantity\":1}" } },
+        "response": { "status": 201 }
+      }
+    ]
+  }
+}
