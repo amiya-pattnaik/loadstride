@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { normalizeOptions } from '../src/options.js';
+import { environmentOptions, mergeOptions } from '../src/config.js';
 import { Metrics } from '../src/metrics.js';
 import { createBrowserRuntime } from '../src/browser.js';
 import { convertPlaywright, recordBrowser } from '../src/record.js';
@@ -68,6 +69,31 @@ test('browser runtime isolates contexts, reuses only per-VU sessions, and closes
   const after = await fresh.acquire(1);
   assert.equal(before.context.closed, true); assert.notEqual(before.context, after.context);
   await fresh.close();
+});
+
+test('explicit browser ceilings override the conservative default through script, env and CLI layers', () => {
+  const script = { engine: 'browser', vus: 25, browser: { maxVUs: 30, session: 'vu', processes: 2 } };
+  assert.equal(normalizeOptions(script).vus, 25);
+  const merged = mergeOptions(script, environmentOptions({ LOADSTRIDE_BROWSER_MAX_VUS: '50', LOADSTRIDE_BROWSER_PROCESSES: '3' }), { browser: { maxVUs: 100 } });
+  assert.equal(merged.browser.session, 'vu');
+  assert.equal(merged.browser.processes, 3);
+  assert.equal(normalizeOptions(merged).browser.maxVUs, 100);
+  for (const maxVUs of [0, -1, 100001, 1.2, NaN]) assert.throws(() => normalizeOptions({ engine: 'browser', browser: { maxVUs } }), /maxVUs/);
+  assert.throws(() => normalizeOptions({ engine: 'browser', vus: 31, browser: { maxVUs: 30 } }), /exceed/);
+  assert.throws(() => normalizeOptions(environmentOptions({ LOADSTRIDE_BROWSER_MAX_VUS: '50' })), /browser options/);
+});
+
+test('real Chromium can execute above 20 VUs when the ceiling is explicitly increased', { skip: process.env.LOADSTRIDE_BROWSER_TESTS !== '1' && process.env.npm_lifecycle_event !== 'test:browser' }, async t => {
+  const server = createServer((req, res) => { res.setHeader('content-type', 'text/html'); res.end('<html><link rel="icon" href="data:,"><h1>Capacity smoke</h1></html>'); });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  t.after(() => new Promise(resolve => { server.close(resolve); server.closeAllConnections(); }));
+  const report = await run({ options: { engine: 'browser', vus: 25, iterations: 25, timeout: '30s', browser: { maxVUs: 25, processes: 2 } }, default: async ({ page, expect }) => {
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await expect(page.locator('h1')).toHaveText('Capacity smoke');
+  } });
+  assert.equal(report.passed, true, JSON.stringify(report.errors));
+  assert.equal(report.peakVUs, 25); assert.equal(report.metrics.iterations.count, 25);
+  assert.equal(report.metrics.browser_reqs.count, 25); assert.equal(report.metrics.browser_req_failed.rate, 0);
 });
 
 test('codegen conversion parses one test, parameterizes typed input, and rejects unsupported suites', { skip: !parser }, async () => {

@@ -2,7 +2,7 @@
 
 External references reviewed November 26, 2026; LoadStride feature status updated
 December 5, 2026. This is a capability guide, not a performance ranking.
-LoadStride 0.1.0 is an early release for teams wanting editable Node.js workloads, local HTTP
+LoadStride 0.2.0 is an early release for teams wanting editable Node.js workloads, local HTTP
 load generation, optional Playwright flows, and offline reports in one repository.
 Node's async I/O is an implementation choice, not evidence of higher throughput.
 
@@ -10,7 +10,7 @@ Node's async I/O is an implementation choice, not evidence of higher throughput.
 | --- | --- | --- |
 | Authoring | Native JavaScript async functions; env and CLI configuration | JMeter offers a test-plan GUI and scripting; k6 provides scripted workloads |
 | HTTP workloads | Fixed, ramping, arrival-rate, named scenarios; checks and thresholds | JMeter and k6 have broader established tooling and integrations |
-| Browser flows | Optional Playwright recorder/importer; Chromium; fixed VUs, one workload, at most 20 VUs | k6 has a browser module with frontend metrics; LoadRunner has browser-oriented TruClient protocols |
+| Browser flows | Optional Playwright recorder/importer; Chromium; fixed VUs, one workload; configurable ceiling (default 20); macOS/Linux calibration and conditional resource estimates | k6 has a browser module with frontend metrics; LoadRunner has browser-oriented TruClient protocols |
 | Recording and login | HAR import, cookies, user data, explicit token extraction; review correlation manually | JMeter provides recording and response extractors; complex sessions still require test design |
 | Reporting | Console, offline HTML/JSON, scoped thresholds, endpoint/transaction summaries, shared read-only report server and Jenkins example | Other tools offer broader dashboards, plugins, and external integrations |
 | Distributed execution | One Node process; no worker coordinator | JMeter supports remote engines; k6 Operator coordinates Kubernetes test jobs |

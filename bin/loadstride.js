@@ -13,6 +13,8 @@ import { htmlReport, htmlReportWithStylesheet } from '../src/report.js';
 import { startReportServer } from '../src/report-server.js';
 import { importHar } from '../src/har.js';
 import { recordBrowser, importPlaywrightFile } from '../src/record.js';
+import { calibrateBrowser } from '../src/calibration.js';
+import { projectCapacity } from '../src/capacity-model.js';
 
 const help = `loadstride — Node.js HTTP and optional browser load testing
 
@@ -29,6 +31,11 @@ const help = `loadstride — Node.js HTTP and optional browser load testing
   loadstride record <url> --out load-tests/browser-flow.js
   loadstride import playwright <recording.spec.js> --out load-tests/browser-flow.js
   loadstride run <browser-flow.js> --engine browser --vus 2 --iterations 4 [--headed]
+                   [--browser-max-vus 100] [--browser-processes 2]
+  loadstride calibrate <browser-flow.js> --vu-steps 1,5,10,20,30 --duration 10s
+                   [--repeats 2] [--warmup 2s] [--no-env] [--url <url>]
+                   [--report-dir reports/calibration] (macOS/Linux)
+  loadstride capacity <calibration.json> --cpus 16 --memory-gb 32
   loadstride report serve [reports] [--host 127.0.0.1] [--port 8080]
   loadstride --help
   loadstride --version
@@ -54,9 +61,56 @@ try {
     host: { type: 'string' }, out: { type: 'string' }, login: { type: 'string' },
     'login-steps': { type: 'string' }, 'token-path': { type: 'string' },
     engine: { type: 'string' }, headed: { type: 'boolean' },
+    'browser-max-vus': { type: 'string' }, 'browser-processes': { type: 'string' },
+    'vu-steps': { type: 'string' }, repeats: { type: 'string' }, warmup: { type: 'string' },
+    cpus: { type: 'string' }, 'memory-gb': { type: 'string' },
   } });
   if (values.help) console.log(help);
   else if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
+  else if (positionals[0] === 'capacity') {
+    if (positionals.length !== 2 || !values.cpus || !values['memory-gb'] || Object.keys(values).some(key => !['cpus', 'memory-gb'].includes(key))) throw new Error('Usage: loadstride capacity <calibration.json> --cpus 16 --memory-gb 32');
+    const file = resolve(positionals[1]);
+    if ((await stat(file)).size > 10 * 1024 ** 2) throw new Error('Calibration file exceeds 10 MiB');
+    const suite = JSON.parse(await readFile(file, 'utf8'));
+    const projection = projectCapacity(suite, { logicalCpus: Number(values.cpus), totalMemoryBytes: Number(values['memory-gb']) * 1024 ** 3 });
+    console.log(brandedHeader('Unvalidated hardware planning estimate'));
+    console.log(JSON.stringify(projection, null, 2));
+  }
+  else if (positionals[0] === 'calibrate') {
+    const allowed = ['vu-steps', 'duration', 'repeats', 'warmup', 'timeout', 'graceful-stop', 'report-dir', 'url', 'env-file', 'no-env', 'engine', 'browser-max-vus', 'browser-processes'];
+    if (positionals.length !== 2 || Object.keys(values).some(key => !allowed.includes(key))) throw new Error('Usage: loadstride calibrate <browser-flow.js> --vu-steps 1,5,10,20,30 [--duration 10s] [--repeats 2] [--warmup 2s] (see --help)');
+    if (values['no-env'] && values['env-file']) throw new Error('Choose --env-file or --no-env');
+    if (values['report-dir'] === '') throw new Error('--report-dir must not be empty');
+    if (!values['no-env']) await loadEnvFile(resolve(values['env-file'] ?? '.env'), { optional: values['env-file'] === undefined });
+    if (values.url !== undefined) {
+      const url = new URL(values.url);
+      if (!['http:', 'https:'].includes(url.protocol)) throw new Error('--url requires an HTTP or HTTPS URL');
+      process.env.TARGET_URL = values.url;
+    }
+    const overrides = {};
+    if (values.engine !== undefined) overrides.engine = values.engine;
+    if (values.timeout !== undefined) overrides.timeout = values.timeout;
+    if (values['graceful-stop'] !== undefined) overrides.gracefulStop = values['graceful-stop'];
+    if (environmentOptions().browser) overrides.browser = environmentOptions().browser;
+    for (const [flag, key] of [['browser-max-vus', 'maxVUs'], ['browser-processes', 'processes']]) {
+      if (values[flag] !== undefined) overrides.browser = { ...overrides.browser, [key]: Number(values[flag]) };
+    }
+    const controller = new AbortController();
+    const stop = () => { interrupted = true; controller.abort(new Error('Interrupted by user')); };
+    process.once('SIGINT', stop); process.once('SIGTERM', stop);
+    console.log(brandedHeader('Browser capacity calibration'));
+    try {
+      const result = await calibrateBrowser(positionals[1], {
+        ...(values['vu-steps'] === undefined ? {} : { levels: values['vu-steps'].split(',').map(Number) }),
+        ...(values.repeats === undefined ? {} : { repeats: Number(values.repeats) }),
+        duration: values.duration, warmup: values.warmup, reportDirectory: values['report-dir'], overrides,
+      }, { signal: controller.signal, onTrial: state => console.log(`  ${state.vus} VUs · repetition ${state.repeat}: ${state.phase}${state.phase === 'finished' ? state.passed ? ' (passed with headroom)' : ' (stopping at this level)' : ''}`) });
+      console.log(`Highest observed passing level: ${result.suite.summary.highestObservedPassingVUs} VUs`);
+      console.log(result.suite.summary.modelNote);
+      console.log(`Calibration JSON: ${result.json}\nCalibration HTML: ${result.html}`);
+      process.exitCode = result.suite.interrupted ? 130 : result.suite.summary.highestObservedPassingVUs ? 0 : 1;
+    } finally { process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop); }
+  }
   else if (positionals[0] === 'report') {
     if (positionals[1] !== 'serve' || positionals.length > 3 || Object.keys(values).some(key => !['host', 'port'].includes(key))) {
       throw new Error('Usage: loadstride report serve [reports] [--host 127.0.0.1] [--port 8080]');
@@ -113,6 +167,7 @@ try {
     for (const note of result.summary.notes) console.log(`  ${note}`);
   }
   else {
+    if (['vu-steps', 'repeats', 'warmup', 'cpus', 'memory-gb'].some(key => values[key] !== undefined)) throw new Error('Calibration/capacity flags require loadstride calibrate or capacity');
     if (values.port !== undefined) throw new Error('--port requires loadstride report serve');
     if (['host', 'out', 'login', 'login-steps', 'token-path'].some(key => values[key] !== undefined)) throw new Error('Import flags require loadstride import har');
     if (positionals.length !== 2 || positionals[0] !== 'run') throw new Error('Usage: loadstride run <test.js> (see --help)');
@@ -138,6 +193,9 @@ try {
     if (values['max-vus'] !== undefined) overrides.maxVUs = Number(values['max-vus']);
     if (values.scheduling !== undefined) overrides.scheduling = values.scheduling;
     if (values.engine !== undefined) overrides.engine = values.engine;
+    for (const [flag, key] of [['browser-max-vus', 'maxVUs'], ['browser-processes', 'processes']]) {
+      if (values[flag] !== undefined) overrides.browser = { ...overrides.browser, [key]: Number(values[flag]) };
+    }
     if (values['no-env'] && values['env-file']) throw new Error('Choose --env-file or --no-env');
     if (!values['no-env']) await loadEnvFile(resolve(values['env-file'] ?? '.env'), { optional: values['env-file'] === undefined });
     if (values.url !== undefined) {

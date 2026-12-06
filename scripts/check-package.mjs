@@ -37,7 +37,7 @@ let target, gallery;
 try {
   const [packed] = JSON.parse(await npm(['pack', '--json', '--ignore-scripts', '--pack-destination', scratch], repository));
   const files = packed.files.map(file => file.path);
-  const required = ['package.json', 'LICENSE', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'bin/loadstride.js', 'src/index.js', 'starter-kit/basic.js', 'docs/FIRST-RUN.md', 'docs/REPORT-SERVER.md'];
+  const required = ['package.json', 'LICENSE', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'bin/loadstride.js', 'src/index.js', 'src/calibration.js', 'src/calibration-worker.js', 'src/process-sampler.js', 'src/capacity-model.js', 'starter-kit/basic.js', 'docs/FIRST-RUN.md', 'docs/REPORT-SERVER.md', 'docs/BROWSER-CAPACITY.md'];
   for (const path of required) assert.ok(files.includes(path), `Missing package file: ${path}`);
   for (const path of files) {
     assert.ok(/^(bin\/|src\/|starter-kit\/|docs\/|package\.json$|README\.md$|LICENSE$|CHANGELOG\.md$|CONTRIBUTING\.md$|SECURITY\.md$|\.env\.(example|ramp\.example|scenarios\.example)$)/.test(path), `Unexpected package file: ${path}`);

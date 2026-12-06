@@ -18,10 +18,11 @@ export function normalizeOptions(input = {}) {
   if (options.engine === 'browser') {
     metricDefinitions(options.customMetrics);
     if (options.executor !== 'constant-vus') throw new Error('Browser engine currently supports constant-vus only');
-    if (options.vus > 20) throw new Error('Browser engine is limited to 20 VUs per run; benchmark your host before increasing load');
     if (options.browser !== undefined && (!options.browser || typeof options.browser !== 'object' || Array.isArray(options.browser))) throw new Error('browser must be an options object');
-    options.browser = { type: 'chromium', headless: true, processes: 1, session: 'iteration', ...options.browser };
-    if (Object.keys(options.browser).some(key => !['type', 'headless', 'processes', 'session'].includes(key))) throw new Error('Unknown browser option');
+    options.browser = { type: 'chromium', headless: true, processes: 1, session: 'iteration', maxVUs: 20, ...options.browser };
+    if (Object.keys(options.browser).some(key => !['type', 'headless', 'processes', 'session', 'maxVUs'].includes(key))) throw new Error('Unknown browser option');
+    if (!Number.isSafeInteger(options.browser.maxVUs) || options.browser.maxVUs < 1 || options.browser.maxVUs > 100000) throw new Error('browser.maxVUs must be an integer from 1 to 100000');
+    if (options.vus > options.browser.maxVUs) throw new Error(`Browser VUs exceed browser.maxVUs (${options.browser.maxVUs}); set --browser-max-vus or browser.maxVUs explicitly after calibrating the host`);
     if (!['chromium', 'firefox', 'webkit'].includes(options.browser.type) || typeof options.browser.headless !== 'boolean'
       || !Number.isSafeInteger(options.browser.processes) || options.browser.processes < 1 || options.browser.processes > 4
       || !['iteration', 'vu'].includes(options.browser.session)) throw new Error('Invalid browser type, headless flag, process count (1–4), or session (iteration|vu)');

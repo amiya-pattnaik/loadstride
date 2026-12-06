@@ -1,6 +1,6 @@
 # Your first LoadStride run
 
-LoadStride `0.1.0` supports installation from npm, a source checkout or a local archive.
+LoadStride `0.2.0` supports installation from npm, a source checkout or a local archive.
 HTTP testing requires Node.js 20 or newer and no third-party runtime dependencies.
 
 ## From npm
@@ -8,7 +8,7 @@ HTTP testing requires Node.js 20 or newer and no third-party runtime dependencie
 From your application's directory:
 
 ```sh
-npm install --save-dev --omit=optional loadstride@0.1.0
+npm install --save-dev --omit=optional loadstride@0.2.0
 npx --no-install loadstride --version
 ```
 
@@ -76,10 +76,10 @@ npm pack
 ```
 
 The resulting filename includes the current version, for example
-`loadstride-0.1.0.tgz`. In your own application directory:
+`loadstride-0.2.0.tgz`. In your own application directory:
 
 ```sh
-npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.1.0.tgz
+npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.2.0.tgz
 ```
 
 ## Write and run your first script
@@ -129,5 +129,7 @@ run folders and discovered recursively. For shared results, see the
 For feedback, use the repository's **Preview feedback** issue template. Include
 your Node/OS versions, installation method, first-run outcome, the task you tried,
 and the step that caused the most difficulty. Browser mode currently supports
-fixed VUs only, one workload, at most 20 VUs. Distributed workers, streaming
+fixed VUs only and one workload, with a configurable ceiling that defaults to
+20 VUs. Use [browser calibration](BROWSER-CAPACITY.md) to measure higher levels.
+Distributed workers, streaming
 exporters and automatic correlation remain future work.

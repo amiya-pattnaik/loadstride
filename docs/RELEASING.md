@@ -1,6 +1,7 @@
 # Release readiness
 
-First public package version: **0.1.0**, an early release under active development.
+Current release: **0.2.0**, an early release under active development.
+The first public version was 0.1.0; never overwrite its published archive.
 Use this checklist for publishing and verifying a release. LoadStride is not yet a
 validated replacement for established platforms.
 
@@ -61,8 +62,7 @@ configuration templates. `load-tests/`, engine tests, benchmark evidence, local
 `.env` files, recordings, and reports remain source-workspace artifacts.
 
 Publish only after the package identity, repository, version and validation
-are settled. The chosen first public version is `0.1.0`, without a prerelease
-suffix, intended for npm's default `latest` tag. It remains an early 0.x release;
+are settled. Version `0.2.0` uses npm's default `latest` tag. It remains an early 0.x release;
 the public API can evolve and breaking changes must be documented.
 Publication requires explicit authorization. After publishing, verify registry
 metadata/integrity, install the exact version in an empty project, run HTTP and

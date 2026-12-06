@@ -74,8 +74,10 @@ export function createHttp(metrics, runSignal, defaultTimeout, cookies) {
       };
     } catch (error) {
       const ms = performance.now() - start;
-      metrics.request(ms, status, bytes, error, endpoint);
-      return { status, headers: {}, body: '', bodyTruncated: false, bytes, duration: ms, error: error.message,
+      const causeCode = error.cause?.code ?? error.code;
+      const errorCode = typeof causeCode === 'string' && /^[A-Z][A-Z0-9_]{1,63}$/.test(causeCode) ? causeCode : null;
+      metrics.request(ms, status, bytes, errorCode ? new Error(`${error.message} [${errorCode}]`) : error, endpoint);
+      return { status, headers: {}, body: '', bodyTruncated: false, bytes, duration: ms, error: error.message, errorCode,
         json() { throw new Error('No response body after a request error'); } };
     }
   }

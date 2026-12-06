@@ -17,7 +17,7 @@ Guides: [starter kit](starter-kit/README.md) · [report output](docs/REPORTING.m
 
 Report security vulnerabilities privately using [our security policy](SECURITY.md).
 
-LoadStride's first public package version is `0.1.0`. The npm package and
+This guide describes LoadStride `0.2.0`. The npm package and
 executable are both named `loadstride`; no legacy command alias is provided.
 
 ## Install from npm
@@ -25,7 +25,7 @@ executable are both named `loadstride`; no legacy command alias is provided.
 Requires Node.js 20 or newer. From your application's directory:
 
 ```sh
-npm install --save-dev --omit=optional loadstride@0.1.0
+npm install --save-dev --omit=optional loadstride@0.2.0
 npx --no-install loadstride --version
 ```
 
@@ -163,9 +163,8 @@ TARGET_URL=http://localhost:8080 node bin/loadstride.js run starter-kit/basic.js
 ```
 
 The example expects `{ "ok": true }`; change its checks for your application.
-The package declares a `loadstride` executable for installation, but this project has
-not been published to npm. The registry returned no package entry during the naming
-review; the name has not been reserved.
+The npm package provides the `loadstride` executable. Installed users run
+`npx --no-install loadstride` from their application's directory.
 
 ## Browser recording and execution (optional)
 
@@ -320,12 +319,29 @@ resets LoadStride session state each iteration. `session: 'vu'` retains the page
 storage, and LoadStride state for that VU; use explicit script logic to skip repeated login.
 Failed iterations discard the browser context and reset that VU's LoadStride state.
 
-Initial limits: fixed-user executor only, one workload, at most 20 VUs and 1–4
-managed browser instances (default 1). Each VU has its own context, while contexts
+Browser execution supports the fixed-user executor only, one workload, a default
+ceiling of 20 VUs and 1–4 managed browser instances (default 1). Increase the
+ceiling explicitly with `--browser-max-vus`, script `browser.maxVUs`, or
+`LOADSTRIDE_BROWSER_MAX_VUS`; select instances with `--browser-processes`,
+`browser.processes`, or `LOADSTRIDE_BROWSER_PROCESSES`. Each VU has its own context, while contexts
 can share a browser instance. Browser instances may spawn multiple OS processes.
 These caps are guardrails, not capacity claims. Arrival/ramping executors and
 multiple scenarios are rejected for browser mode. Use `--headed` for visible replay.
 `--engine browser` and `LOADSTRIDE_ENGINE=browser` select the engine explicitly.
+
+For example, after measuring your workload on the generator machine:
+
+```sh
+node bin/loadstride.js run load-tests/browser-flow.js --no-env \
+  --vus 50 --browser-max-vus 50 --browser-processes 2 --duration 30s \
+  --report-dir reports/browser
+```
+
+The `calibrate` command measures browser workloads at increasing VU
+levels and saves CPU/RAM evidence. `capacity` offers conditional hardware planning
+estimates when repeated measurements support a resource model. See
+[Browser capacity calibration](docs/BROWSER-CAPACITY.md) for commands, acceptance
+criteria and limits. These controls were added in 0.2.0; 0.1.0 retains its original 20-VU cap.
 
 Browser network metrics are distinct from `http_*` helper measurements:
 

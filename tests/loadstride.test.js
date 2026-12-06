@@ -102,6 +102,18 @@ test('records HTTP failures, request timeouts, body caps, and POST bodies', asyn
   assert.deepEqual(responses[3].json(), { posted: true });
 });
 
+test('HTTP transport failures retain diagnostic codes without fabricating a response status', async () => {
+  const server = createServer();
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  const url = `http://127.0.0.1:${server.address().port}`;
+  await new Promise(resolve => server.close(resolve));
+  let response;
+  const report = await run({ options: { iterations: 1 }, default: async ({ http }) => { response = await http.get(url); } });
+  assert.equal(response.status, 0);
+  assert.equal(response.errorCode, 'ECONNREFUSED');
+  assert.ok(report.errors.some(error => error.includes('[ECONNREFUSED]')));
+});
+
 test('iteration exceptions fail a run and check exceptions count as failures', async () => {
   const report = await run({ options: { iterations: 2, thresholds: { checks: ['rate==1'] } },
     default: ({ check }) => { check(null, { broken: () => { throw Error('check'); } }); throw Error('iteration'); },

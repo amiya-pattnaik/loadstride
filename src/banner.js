@@ -43,7 +43,7 @@ export function startupBanner(configuration, { script, json, html, stream = proc
   if (arrival) lines.push(`       rate: ${accent(options.stages ? `${options.startRate} initial iterations/s (ramping)` : `${options.rate} iterations/s`)}`);
   if (arrival) lines.push(` scheduling: ${accent(options.scheduling === 'precision' ? 'precision (experimental; higher CPU usage)' : 'timer')}`);
   if (options.stages) lines.push(`     stages: ${accent(options.stages.length)}`);
-  if (options.engine === 'browser') lines.push(`    browser: ${accent(`${options.browser.type} | ${options.browser.headless ? 'headless' : 'headed'} | ${options.browser.processes} process(es) | context per ${options.browser.session}`)}`);
+  if (options.engine === 'browser') lines.push(`    browser: ${accent(`${options.browser.type} | ${options.browser.headless ? 'headless' : 'headed'} | ${options.browser.processes} process(es) | context per ${options.browser.session} | configured ceiling ${options.browser.maxVUs} VUs`)}`);
   lines.push('');
   return lines.join('\n');
 }

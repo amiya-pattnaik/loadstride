@@ -53,6 +53,9 @@ export function environmentOptions(env = process.env) {
   if (env.LOADSTRIDE_SCENARIOS?.trim()) {
     try { options.scenarios = JSON.parse(env.LOADSTRIDE_SCENARIOS); } catch { throw new Error('LOADSTRIDE_SCENARIOS must be a JSON object'); }
   }
+  for (const [variable, key] of [['LOADSTRIDE_BROWSER_MAX_VUS', 'maxVUs'], ['LOADSTRIDE_BROWSER_PROCESSES', 'processes']]) {
+    if (env[variable]?.trim()) options.browser = { ...options.browser, [key]: Number(env[variable]) };
+  }
   return options;
 }
 
@@ -81,7 +84,10 @@ export function mergeOptions(base, ...layers) {
       delete options.scheduling;
       options.executor = 'constant-vus';
     } else if (layer.rate !== undefined && layer.executor === undefined) options.executor = 'constant-arrival-rate';
+    const browser = layer.browser && typeof layer.browser === 'object' && !Array.isArray(layer.browser)
+      ? { ...options.browser, ...layer.browser } : layer.browser;
     Object.assign(options, layer);
+    if (layer.browser !== undefined) options.browser = browser;
   }
   return options;
 }

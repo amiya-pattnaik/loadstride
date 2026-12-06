@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.2.0 — Browser capacity calibration — 2026-12-06
+
+- Make the browser VU ceiling explicit and configurable (default 20), with CLI/script/environment controls and browser-process CLI/environment overrides.
+- Add macOS/Linux browser capacity calibration, isolated trial workers, process-tree CPU/RSS and host headroom measurements, per-run HTML/JSON and a calibration summary. Stop increasing load after the first failed trial or resource limit.
+- Add conditional CPU/RAM hardware planning estimates from repeated measured levels; estimates remain unvalidated and are withheld when the data does not support a linear model.
+- Preserve HTTP transport error codes such as ECONNREFUSED in error samples and expose an optional response.errorCode for diagnosis.
+
 ## 0.1.0 — First public release
 
 - Use `0.1.0` for the first npm release; earlier version numbers were internal development milestones.
