@@ -1047,9 +1047,11 @@ Tests use a real localhost HTTP target to verify concurrency, iteration accounti
 request timeouts, errors, response capture, cancellation, thresholds, and CLI reports.
 Deterministic clock tests cover arrival slots, missed deadlines, caps, and drop
 accounting without depending on machine speed.
-CI defines Node.js 20, 22, and 24 on Linux/macOS, plus a separate Linux Chromium
-job. Hosted runs still need to be inspected before claiming those environments
-are verified. See the [preview plan](docs/PREVIEW-PLAN.md) for external trials.
+Hosted CI passed Node.js 20, 22, and 24 tests/package checks on Linux/macOS and a
+separate Linux Chromium job for commit `3049576`; see the
+[verified run](https://github.com/amiya-pattnaik/loadstride/actions/runs/47595480968).
+This is regression evidence for those tested environments, not a throughput
+comparison. See the [preview plan](docs/PREVIEW-PLAN.md) for external trials.
 
 ## Roadmap
 

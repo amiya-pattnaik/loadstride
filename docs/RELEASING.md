@@ -19,18 +19,19 @@ after an actual release; the current guide intentionally uses a local archive.
   It has not been reserved; recheck registry availability and publishing eligibility
   before release. Publication and domain registration remain pending.
 - The user selected https://github.com/amiya-pattnaik/loadstride. Package repository,
-  homepage and issue links now use it. The owner authorized the initial source push;
-  the empty remote was reachable during preparation. Verify the initial commit is
-  visible on the default branch and review its hosted CI before releasing a package.
+  homepage and issue links now use it. Source is published on the public repository's
+  default `main` branch. The owner authorized the initial upload and CI fixes.
   Local notes, recordings and application scripts other than the default api.js
   and workspace README are ignored along with credentials and generated reports.
 - Private vulnerability reporting is enabled, confirmed by the owner's GitHub
   screenshot on December 5, 2026. [SECURITY.md](../SECURITY.md) now documents the
-  private reporting link and preview support policy. Push it to the default branch
-  so GitHub displays the policy, verify that the reporting form opens, and confirm
-  maintainer security notifications are configured.
-- Run CI on the selected source repository and inspect its results.
-  Local checks alone do not establish compatibility across supported Node/OS versions.
+  private reporting link and preview support policy and is published on `main`.
+  Confirm maintainer security notifications are configured and the reporting form
+  opens when signed in.
+- Hosted CI passed all seven jobs for `3049576`: Node20/22/24 tests and clean package
+  checks on Linux/macOS, plus Linux Chromium. Evidence:
+  https://github.com/amiya-pattnaik/loadstride/actions/runs/47595480968.
+  Recheck CI for the exact commit selected for a release.
 
 ## Validation before a preview
 
@@ -52,7 +53,8 @@ Repeat these checks after changing package identity, version or shipped files.
 CI defines Node 20/22/24 on Linux/macOS plus a Linux Chromium job. HTTP/core checks
 need no dependency installation; the browser job installs pinned optional peers.
 The workflow has read-only repository permissions and job timeouts. It has no
-publish step. Definitions are not evidence that those hosted runs have passed.
+publish step. The verified hosted run above provides environment-specific regression
+evidence; it does not validate other operating systems or comparative performance.
 
 The package ships `bin/`, `src/`, `starter-kit/`, guides, contribution instructions,
 license, changelog, and
