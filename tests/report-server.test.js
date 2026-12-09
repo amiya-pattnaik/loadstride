@@ -201,3 +201,45 @@ test('report server validates root/options and CLI starts/stops without loading 
     assert.equal((await once(bad, 'close'))[0], 2);
   }
 });
+
+test('saved comparisons and trends use labeled groups, the latest ten runs and browser request metrics', async t => {
+  const root = await temporary(t);
+  const metrics = {
+    http_reqs: { count: 0, rate: 0 },
+    browser_reqs: { count: 10, rate: 2 },
+    browser_req_failed: { rate: 0.1 },
+    browser_req_duration: { count: 10, 'p(95)': 15, 'p(99)': 20 },
+  };
+  for (let i = 0; i < 14; i++) {
+    const labels = i === 13 ? undefined : { testName: 'checkout', environment: i === 12 ? 'prod' : 'stage' };
+    const runMetrics = i === 6 ? { ...metrics, browser_reqs: { count: 0, rate: 0 } } : metrics;
+    const dir = await fixture(root, 'sample-' + i, native({ metrics: runMetrics, labels,
+      options: { executor: 'constant-vus', engine: 'browser', vus: i === 11 ? 2 : 1 } }));
+    const date = new Date(Date.UTC(2026, 5, i + 1));
+    await utimes(join(dir, 'report.json'), date, date);
+  }
+  const { url } = await hosted(t, root);
+  const trend = await (await fetch(url + '/trends?' + new URLSearchParams({ group: JSON.stringify(['checkout', 'stage']) }))).text();
+  assert.match(trend, /Latest 10 indexed runs/);
+  assert.match(trend, /Workload changed/);
+  const latencyChart = trend.slice(0, trend.indexOf('</svg>'));
+  assert.equal((latencyChart.match(/<line class="segment/g) ?? []).length, 7);
+  assert.match(latencyChart, /class="segment changed"/);
+  const catalog = await (await fetch(url)).text();
+  assert.match(catalog, /Compare with…/);
+  const from = new URLSearchParams({ from: '/reports/sample-13/report.json' });
+  const picker = await (await fetch(url + '/compare?' + from)).text();
+  assert.match(picker, /name="baseline">.*value="\/reports\/sample-13\/report.json" selected/);
+  assert.match(trend, /15\.00/);
+  assert.match(trend, /sample-11\/report.html/);
+  assert.doesNotMatch(trend, /sample-(?:0|1|12|13)\/report.html/);
+  const compare = new URLSearchParams({ baseline: '/reports/sample-13/report.json', current: '/reports/sample-11/report.json' });
+  const html = await (await fetch(url + '/compare?' + compare)).text();
+  assert.match(html, /Workload differs: vus/);
+  assert.match(html, /sample-13\/report.html">Baseline report/);
+  assert.match(html, /sample-11\/report.html">Current report/);
+  assert.match(html, /10\.00 %/);
+  compare.set('current', '/unknown');
+  assert.equal((await fetch(url + '/compare?' + compare)).status, 400);
+  assert.equal((await fetch(url + '/trends?group=missing')).status, 404);
+});

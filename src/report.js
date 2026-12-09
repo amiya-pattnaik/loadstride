@@ -1,7 +1,32 @@
 import { thresholdLabel } from './scoped-thresholds.js';
-const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const number = (value, digits = 2) => Number.isFinite(value) ? value.toLocaleString('en-US', { maximumFractionDigits: digits }) : '—';
 const pct = value => `${number(value * 100)}%`;
+
+export function comparisonHtml({ lines, rows }, { baseline, current } = {}) {
+  const [columns, ...metrics] = rows;
+  const header = columns.map(label => `<th scope="col">${escape(label)}</th>`).join('');
+  const body = metrics.map(([label, ...values]) =>
+    `<tr><th scope="row">${escape(label)}</th>${values.map(value => `<td>${escape(value)}</td>`).join('')}</tr>`
+  ).join('\n');
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report comparison · LoadStride</title>
+<style>
+:root { color-scheme: light dark; font: 100%/1.5 system-ui, sans-serif; }
+main { max-width: 56rem; margin: 3rem auto; padding: 0 1rem; }
+p { overflow-wrap: anywhere; margin: .4rem 0; }
+section { margin-block: 2rem; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+td, th { text-align: right; padding: .6rem; border-bottom: 1px solid GrayText; white-space: nowrap; }
+th:first-child { text-align: left; }
+</style></head><body><main><h1>LoadStride report comparison</h1>
+${baseline && current ? `<nav aria-label="Source reports"><a href="/">Saved reports</a> · <a href="${escape(baseline)}">Baseline report</a> · <a href="${escape(current)}">Current report</a></nav>` : ''}
+${lines.map(line => `<p>${escape(line)}</p>`).join('\n')}
+<section aria-label="Overall metrics"><table><thead><tr>${header}</tr></thead><tbody>${body}</tbody></table></section>
+<p>Change is current minus baseline. Failure-rate changes use percentage points (pp).</p>
+</main></body></html>\n`;
+}
 
 // Keep the standalone renderer as the single source of markup and styles.
 export function htmlReportWithStylesheet(report, { stylesheet = 'report.html.css', ...options } = {}) {
@@ -77,7 +102,7 @@ export function htmlReport(report, { title = 'Load test', generatedAt = new Date
 <style>
 :root{color-scheme:light;--bg:#f3f5f8;--ink:#152437;--muted:#58677b;--panel:#fff;--line:#dce3ec;--track:#e9eef5;--blue:#7592cf;--accent:#4265eb;--good:#0d6847;--bad:#ae2534}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:1180px;margin:auto;padding:42px 24px 56px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;margin-bottom:30px}.brand{font-size:20px;font-weight:800;color:var(--accent);letter-spacing:-1px}h1{font-size:34px;line-height:1.2;margin:8px 0}h2{font-size:18px;margin:0 0 14px}p{margin:8px 0;color:var(--muted)}.badge{display:inline-block;border-radius:8px;padding:4px 10px;font-size:12px;font-weight:800}.pass{background:#def5e9;color:var(--good)}.fail{background:#ffe5e8;color:var(--bad)}header .badge{font-size:16px;padding:10px 18px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:22px}.card,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}.card{display:flex;flex-direction:column;gap:5px}.label,.detail{color:var(--muted);font-size:13px}.card strong{font-size:29px;letter-spacing:-1px}.grid{display:grid;grid-template-columns:1.2fr 1fr;gap:22px}.panel{margin-bottom:22px;overflow:auto}.note{font-size:12px}svg{display:block;width:100%;height:auto}.axis{fill:var(--muted);font-size:13px;font-family:system-ui}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}th{color:var(--muted);font-weight:600}td,th{padding:12px 8px;border-bottom:1px solid var(--line)}td:first-child,th:first-child{padding-left:0}tbody tr:last-child td{border:0}code{font-size:12px}dl{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:13px}dt{color:var(--muted)}dd{margin:0;font-weight:600}ul{padding-left:20px}li{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:700;padding:8px 0}details>header{margin-top:24px}footer{color:var(--muted);font-size:12px}.meta{overflow-wrap:anywhere}@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}h1{font-size:28px}}@media(max-width:450px){main{padding:24px 14px}.cards{grid-template-columns:1fr}.card strong{font-size:26px}}@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#101720;--ink:#e4ebf6;--muted:#a1aec0;--panel:#182230;--line:#2d3b4e;--track:#27354a;--blue:#7592cf;--accent:#91a7ff}}@media print{body{background:white}.panel,.card{break-inside:avoid}main{padding:0}.grid{display:block}}
 </style></head><body><main>
-<header><div><div class="brand">LoadStride / performance report</div><h1>${escape(title)}</h1><p class="meta">${escape(generatedAt)} · ${number(report.duration)} seconds · ${escape(report.options.executor)}</p></div><span class="badge ${report.passed ? 'pass' : 'fail'}">${report.interrupted ? 'INTERRUPTED' : report.passed ? 'PASS' : 'FAIL'}</span></header>
+<header><div><div class="brand">LoadStride / performance report</div><h1>${escape(title)}</h1>${report.labels ? `<p class="meta">${[report.labels.testName, report.labels.environment].filter(Boolean).map(escape).join(' · ')}</p>` : ''}<p class="meta">${escape(generatedAt)} · ${number(report.duration)} seconds · ${escape(report.options.executor)}</p></div><span class="badge ${report.passed ? 'pass' : 'fail'}">${report.interrupted ? 'INTERRUPTED' : report.passed ? 'PASS' : 'FAIL'}</span></header>
 <section class="cards" aria-label="Run summary">
 ${card(browser ? 'Browser requests' : 'Total requests', number(requests.count, 0), `${number(requests.rate)} requests / second`)}
 ${card('p99 latency', `${number(latency['p(99)'])} ms`, `${number(latency.count, 0)} measured requests`)}

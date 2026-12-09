@@ -1,6 +1,6 @@
 # Your first LoadStride run
 
-LoadStride `0.2.0` supports installation from npm, a source checkout or a local archive.
+LoadStride `0.3.0` supports installation from npm, a source checkout or a local archive.
 HTTP testing requires Node.js 20 or newer and no third-party runtime dependencies.
 
 ## From npm
@@ -8,7 +8,7 @@ HTTP testing requires Node.js 20 or newer and no third-party runtime dependencie
 From your application's directory:
 
 ```sh
-npm install --save-dev --omit=optional loadstride@0.2.0
+npm install --save-dev --omit=optional loadstride@0.3.0
 npx --no-install loadstride --version
 ```
 
@@ -76,10 +76,10 @@ npm pack
 ```
 
 The resulting filename includes the current version, for example
-`loadstride-0.2.0.tgz`. In your own application directory:
+`loadstride-0.3.0.tgz`. In your own application directory:
 
 ```sh
-npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.2.0.tgz
+npm install --save-dev --omit=optional /absolute/path/to/loadstride-0.3.0.tgz
 ```
 
 ## Write and run your first script

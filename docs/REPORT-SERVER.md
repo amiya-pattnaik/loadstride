@@ -130,3 +130,23 @@ Report data itself includes endpoint paths, labels, and error samples. Decide wh
 runs belong in the shared directory and who may access the company's report URL.
 
 For CI publication without a persistent server, see [Jenkins](JENKINS.md).
+
+## Comparison and trends
+
+In the 0.3.0 checkout, run `npm run report:serve` and open **Compare runs**.
+Select a baseline and a current run and choose **Compare**. From Saved reports, **Compare with…** preselects that run as the baseline. The comparison links to both original reports. Older unlabeled runs
+with request metrics work too. The page uses the same values and workload
+warnings as the CLI. Browser runs use browser network metrics.
+
+Add `--test-name checkout-api --environment staging` to a run, or set
+`LOADSTRIDE_TEST_NAME` and `LOADSTRIDE_ENVIRONMENT` in the shell or env file.
+CLI labels take precedence. Labels are saved in JSON and HTML and searchable
+in the catalog. Use descriptive, non-secret values of up to 120 characters.
+
+**Run trends** shows the latest ten indexed runs for one exact test name and
+environment, ordered by filesystem save time. The environment can be omitted.
+Hover over or focus a chart point to see its saved time and exact value. Select a timestamp or chart point to open the full report. Lines break at missing observations, and rings and dashed segments indicate workload changes. The table marks
+changes in recorded workload settings between adjacent runs. Failed and
+interrupted runs retain their status. A run with zero requests contributes
+no latency or failure-rate observation. Unnamed runs are available for manual
+comparison. Benchmark suites are listed separately from comparable run metrics.

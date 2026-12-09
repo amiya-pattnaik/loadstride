@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.3.0 — Report comparison and history — 2026-12-08
+
+- Compare saved run reports in the terminal, in standalone HTML, or from the report server.
+- Label runs by test name and environment, and browse the latest ten runs in each group with workload-change markers and links to individual reports.
+
 ## 0.2.0 — Browser capacity calibration — 2026-12-06
 
 - Make the browser VU ceiling explicit and configurable (default 20), with CLI/script/environment controls and browser-process CLI/environment overrides.

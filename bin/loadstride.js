@@ -8,8 +8,9 @@ import { run } from '../src/index.js';
 import { loadEnvFile, environmentOptions, mergeOptions } from '../src/config.js';
 import { progressRenderer } from '../src/progress.js';
 import { startupBanner, brandedHeader } from '../src/banner.js';
+import { loadComparison, comparisonText } from '../src/compare.js';
 import { consoleReport } from '../src/console-report.js';
-import { htmlReport, htmlReportWithStylesheet } from '../src/report.js';
+import { comparisonHtml, htmlReport, htmlReportWithStylesheet } from '../src/report.js';
 import { startReportServer } from '../src/report-server.js';
 import { importHar } from '../src/har.js';
 import { recordBrowser, importPlaywrightFile } from '../src/record.js';
@@ -22,6 +23,7 @@ const help = `loadstride — Node.js HTTP and optional browser load testing
                    [--timeout 10s] [--json report.json] [--html report.html]
                    [--report-dir reports] (new run directory with JSON and HTML)
                    [--html-external-css] (CSS sidecar for Jenkins publication)
+                   [--test-name checkout-api] [--environment staging]
                    [--env-file .env] [--no-env] [--url http://localhost:3000]
                    [--progress auto|plain|off] [--scheduling timer|precision]
   loadstride run <test.js> --rate 100 --max-vus 20 --duration 30s
@@ -36,6 +38,7 @@ const help = `loadstride — Node.js HTTP and optional browser load testing
                    [--repeats 2] [--warmup 2s] [--no-env] [--url <url>]
                    [--report-dir reports/calibration] (macOS/Linux)
   loadstride capacity <calibration.json> --cpus 16 --memory-gb 32
+  loadstride compare <baseline.json> <current.json> [--html comparison.html]
   loadstride report serve [reports] [--host 127.0.0.1] [--port 8080]
   loadstride --help
   loadstride --version
@@ -47,6 +50,7 @@ let interrupted = false;
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' },
+    'test-name': { type: 'string' }, environment: { type: 'string' },
     vus: { type: 'string' }, duration: { type: 'string' }, iterations: { type: 'string' },
     rate: { type: 'string' }, 'max-vus': { type: 'string' },
     executor: { type: 'string' }, stages: { type: 'string' },
@@ -67,6 +71,25 @@ try {
   } });
   if (values.help) console.log(help);
   else if (values.version) console.log(JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8')).version);
+  else if (positionals[0] === 'compare') {
+    if (positionals.length !== 3 || Object.keys(values).some(key => key !== 'html') || values.html === '') throw new Error('Usage: loadstride compare <baseline.json> <current.json> [--html comparison.html]');
+    const comparison = await loadComparison(positionals[1], positionals[2]);
+    if (values.html !== undefined) {
+      const output = resolve(values.html);
+      let existing;
+      try { existing = await stat(output); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      if (existing) {
+        for (const file of positionals.slice(1)) {
+          const input = await stat(file);
+          if (input.dev === existing.dev && input.ino === existing.ino) throw new Error('Choose an HTML output path different from both input reports');
+        }
+      }
+      await mkdir(dirname(output), { recursive: true });
+      await writeFile(output, comparisonHtml(comparison));
+    }
+    console.log(comparisonText(comparison));
+    if (values.html) console.log(`Comparison HTML: ${resolve(values.html)}`);
+  }
   else if (positionals[0] === 'capacity') {
     if (positionals.length !== 2 || !values.cpus || !values['memory-gb'] || Object.keys(values).some(key => !['cpus', 'memory-gb'].includes(key))) throw new Error('Usage: loadstride capacity <calibration.json> --cpus 16 --memory-gb 32');
     const file = resolve(positionals[1]);
@@ -203,6 +226,15 @@ try {
       if (!['http:', 'https:'].includes(url.protocol)) throw new Error('--url requires an HTTP or HTTPS URL');
       process.env.TARGET_URL = values.url;
     }
+    const labels = {};
+    for (const [key, value] of Object.entries({
+      testName: values['test-name'] ?? process.env.LOADSTRIDE_TEST_NAME,
+      environment: values.environment ?? process.env.LOADSTRIDE_ENVIRONMENT,
+    })) {
+      if (value === undefined) continue;
+      if (!value.trim() || value.trim().length > 120 || /[\u0000-\u001f\u007f]/.test(value)) throw new Error(`Invalid ${key} label (use 1–120 printable characters)`);
+      labels[key] = value.trim();
+    }
     const progress = progressRenderer({ mode: values.progress ?? process.env.LOADSTRIDE_PROGRESS ?? 'auto' });
     const scenario = await import(pathToFileURL(resolve(positionals[1])));
     const configuration = mergeOptions(scenario.options ?? {}, environmentOptions(), overrides);
@@ -218,6 +250,7 @@ try {
     let report;
     try { report = await run({ ...scenario, options: configuration }, {}, { signal: controller.signal, onProgress: progress.enabled ? progress.update : undefined }); }
     finally { progress.stop(); process.removeListener('SIGINT', stop); process.removeListener('SIGTERM', stop); }
+    if (Object.keys(labels).length) report.labels = labels;
     console.log(consoleReport(report));
     let json = values.json, html = values.html;
     if (values['report-dir'] !== undefined) {

@@ -1,6 +1,6 @@
 {
   "name": "loadstride",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "API and browser performance testing for JavaScript teams, with reports you own.",
   "type": "module",
   "license": "MIT",
@@ -46,6 +46,7 @@
     "browser:import": "node -- bin/loadstride.js import playwright",
     "browser:demo": "node -- bin/loadstride.js run starter-kit/browser-login.js --no-env --report-dir reports/browser",
     "start": "node -- ./bin/loadstride.js",
+    "report:compare": "node -- bin/loadstride.js compare",
     "report:serve": "node -- bin/loadstride.js report serve reports",
     "test:ramp": "node -- bin/loadstride.js run starter-kit/ramp.js --env-file .env.ramp.example --report-dir reports/ramp",
     "test:scenarios": "node -- bin/loadstride.js run starter-kit/scenarios.js --env-file .env.scenarios.example --report-dir reports/scenarios",

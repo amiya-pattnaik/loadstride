@@ -17,15 +17,15 @@ Guides: [starter kit](starter-kit/README.md) · [report output](docs/REPORTING.m
 
 Report security vulnerabilities privately using [our security policy](SECURITY.md).
 
-This guide describes LoadStride `0.2.0`. The npm package and
-executable are both named `loadstride`; no legacy command alias is provided.
+This guide describes LoadStride `0.3.0`. The npm package and executable are
+both named `loadstride`.
 
 ## Install from npm
 
 Requires Node.js 20 or newer. From your application's directory:
 
 ```sh
-npm install --save-dev --omit=optional loadstride@0.2.0
+npm install --save-dev --omit=optional loadstride@0.3.0
 npx --no-install loadstride --version
 ```
 
@@ -37,6 +37,32 @@ Configuration variables use the `LOADSTRIDE_` prefix, including in your local
 `.env` and recorded input values. Update external scripts and user-data JSON keys
 to match the new names. `TARGET_URL` keeps its existing name. The `p99` label in
 metrics means the 99th percentile.
+
+## See LoadStride in action
+
+Watch the same shopping flow run against the local demo app over HTTP and through
+Playwright. Each terminal walkthrough takes 20 seconds.
+
+[![Watch LoadStride run the API shopping journey in the terminal](https://dqdigitals.com/assets/media/loadstride/api.png)](https://dqdigitals.com/assets/media/loadstride/api.mp4)
+
+[Watch the API demo (MP4)](https://dqdigitals.com/assets/media/loadstride/api.mp4) ·
+[Watch the browser UI demo (MP4)](https://dqdigitals.com/assets/media/loadstride/ui.mp4) ·
+[Follow the walkthroughs](https://dqdigitals.com/open-source/loadstride/docs/)
+
+### HTML report
+
+Inspect request counts, latency percentiles, failures, and endpoint timings
+from a single run.
+
+![LoadStride HTML report showing request totals, latency percentiles, generator metrics, and endpoint timings](https://raw.githubusercontent.com/amiya-pattnaik/loadstride/main/.github/media/html-report.png)
+
+### Run trends
+
+Track p95 latency, throughput, and failure rate across saved runs for a test
+and environment. The dashed segments in this local demo mark a change from
+one to two virtual users.
+
+![LoadStride trend dashboard with p95 latency, requests per second, failure rate, and a workload-change marker](https://raw.githubusercontent.com/amiya-pattnaik/loadstride/main/.github/media/run-trends.png)
 
 ## Project layout
 
@@ -557,6 +583,31 @@ counts, drop reasons, check and iteration failures, generator diagnostics,
 per-endpoint breakdowns, and named transaction timing/results.
 It works offline, adapts to screen width and system dark mode, and can be printed.
 It is a built-in LoadStride report; Allure integration is not implemented.
+
+Compare two saved JSON run reports from a source checkout:
+
+```sh
+npm run report:compare -- reports/baseline/report.json reports/current/report.json --html reports/comparison.html
+```
+
+The optional `--html` flag saves the same comparison as a standalone page you can open offline or archive in Jenkins. Console output is available with either form.
+
+The installed CLI accepts `loadstride compare <baseline.json> <current.json> [--html comparison.html]`. The
+table shows overall p95 and p99 request latency, requests per second, and request
+failure rate. Change is current minus baseline. Failure-rate changes use
+percentage points (pp). Runs with no requests show latency and failure rate as
+`n/a`. The command flags differences in recorded workload settings. Use the same
+script, target and test environment for a meaningful performance comparison.
+A successful comparison exits 0 regardless of the direction of change.
+
+In this checkout, label runs you want to track over time. With the demo auth server running:
+
+```sh
+npm run test:transactions -- --test-name checkout-api --environment staging
+```
+
+Repeat the run, then use **Compare runs** or **Run trends** in the report server.
+Trends group the ten most recently saved runs by test name and environment, with links to individual reports. See [report history](docs/REPORT-SERVER.md#comparison-and-trends).
 
 To browse completed reports locally:
 
